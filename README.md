@@ -1,49 +1,77 @@
-# 📚 Gutendex Reading List
+# Gutendex Reading List
 
-A simple and responsive book discovery and reading list application built with React, TypeScript, and the Gutendex API.
+A responsive book discovery application built with **React, TypeScript, and Vite**, using the [Gutendex API](https://gutendex.com/) to browse books from Project Gutenberg.
 
-Explore books, search for your favourite titles, and manage your personal reading list.
+Users can explore books, search and filter results, and maintain a personal reading list that persists across page reloads.
 
-## ✨ Features
+## Features
 
-- **Book Discovery:** Browse books using the Gutendex API.
-- **Search Books:** Find books by title, author, and other available details.
-- **Reading List:** Add and remove books from your personal reading list.
-- **Duplicate Prevention:** Prevent the same book from being added multiple times.
-- **Local Storage:** Persist your reading list across page refreshes.
-- **Error Handling:** Handle invalid or corrupted localStorage data gracefully.
-- **Loading States:** Display loading indicators while fetching books.
-- **API Error Handling:** Handle API failures and network errors.
-- **Responsive Design:** Works across desktop and mobile devices.
+### Book Discovery
+- Browse popular books from the Gutendex API.
+- Search books by title or author.
+- Filter books by language and topic.
+- Sort books by popularity and other available options.
+- Navigate through results using pagination.
+- View book covers, authors, and available reading links.
 
-## 🛠️ Tech Stack
+### Reading List
+- Add books to your personal reading list.
+- Remove books from the reading list.
+- Prevent duplicate entries.
+- View saved books in a separate Reading List section.
+- Persist saved books using browser LocalStorage.
+- Restore saved books when the application is reopened.
+- Fetch book details by ID when a saved book is not present in the currently loaded results.
 
-- React
-- TypeScript
-- Vite
-- Gutendex API
-- HTML5
-- CSS3
-- Browser LocalStorage
+### Error Handling and Performance
+- Display loading states while fetching books.
+- Handle API errors with retry support.
+- Handle empty search results and empty reading lists.
+- Handle invalid or corrupted LocalStorage data.
+- Use optimistic UI updates for reading-list actions.
+- Roll back changes and display an error message if persistence fails.
+- Use request cancellation to prevent outdated requests from updating the UI.
 
-## 🌐 API
+## Tech Stack
 
-This project uses the free Gutendex API to retrieve book information.
+| Technology | Purpose |
+|---|---|
+| React | UI development |
+| TypeScript | Type safety |
+| Vite | Development server and build tooling |
+| Gutendex API | Book data |
+| CSS | Styling and responsive layout |
+| LocalStorage | Reading-list persistence |
+| React Hooks | State and lifecycle management |
 
-API Endpoint:
+## API
 
-https://gutendex.com/books/
+This project uses the public Gutendex API.
 
-API Documentation:
+**Base URL:** `https://gutendex.com/books/`
 
-https://gutendex.com/
+Examples:
 
-## 🚀 Getting Started
+- Fetch popular books: `https://gutendex.com/books/`
+- Search books: `https://gutendex.com/books/?search=pride`
+- Filter by language: `https://gutendex.com/books/?languages=en`
+- Filter by topic: `https://gutendex.com/books/?topic=fiction`
+- Fetch specific books by ID: `https://gutendex.com/books/?ids=1342,84`
+
+API documentation: [Gutendex Documentation](https://gutendex.com/)
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js (LTS recommended)
+- npm
+- Git
 
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/Shiva-cmd/gutendex-reading-list.git
 ```
 
 ### 2. Navigate to the project
@@ -64,59 +92,47 @@ npm install
 npm run dev
 ```
 
-### 5. Open in browser
-
-Visit the local URL provided by Vite, usually:
-
-http://localhost:5173
-
-## 📂 Project Structure
+Open the local URL displayed in your terminal, usually:
 
 ```text
-gutendex-reading-list/
-├── public/
-├── src/
-│   ├── components/
-│   ├── services/
-│   ├── types/
-│   ├── App.tsx
-│   └── main.tsx
-├── index.html
-├── package.json
-├── package-lock.json
-├── tsconfig.json
-├── vite.config.ts
-└── README.md
+http://localhost:5173
 ```
 
-*Note: Update the structure above if your actual project folders differ.*
+### 5. Create a production build
 
-## 💾 Local Storage
+```bash
+npm run build
+```
 
-The application uses browser localStorage to persist the user's reading list.
+### 6. Preview the production build
 
-It includes:
-- Duplicate entry validation.
-- Safe JSON parsing.
-- Invalid data handling.
-- Default empty state when data is unavailable.
-- Persistence after refreshing the page.
+```bash
+npm run preview
+```
 
-## 🔮 Future Improvements
+## Application Behavior
 
-- Book details page.
-- Reading progress tracking.
-- Favourite books filter.
-- Pagination and infinite scrolling.
-- Improved offline support.
-- Unit and integration tests.
+- Book data is retrieved from the Gutendex API.
+- Reading-list IDs are stored in LocalStorage.
+- Saved book details can be retrieved using the API's ID filter.
+- Duplicate books are prevented.
+- Reading-list changes are handled optimistically, with rollback on persistence errors.
 
-## 👨‍💻 Author
+## Future Improvements
+
+- Automated unit and integration tests.
+- Improved accessibility and keyboard navigation.
+- Infinite scrolling as an alternative to pagination.
+- More advanced book recommendations.
+- Additional reading-list organization options.
+
+## Author
 
 **Shiva Kumar**
 
-GitHub: https://github.com/Shiva-cmd
+- GitHub: [Shiva-cmd](https://github.com/Shiva-cmd)
+- Project: [Gutendex Reading List](https://github.com/Shiva-cmd/gutendex-reading-list)
 
 ---
 
-*Built with React, TypeScript, and Gutendex API.*
+Built with React, TypeScript, and the Gutendex API.

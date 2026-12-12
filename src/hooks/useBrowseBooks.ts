@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState ,useRef} from 'react';
 import { fetchBooks } from '../api/gutendex';
 import { Book, SortOption } from '../types/book';
 
@@ -35,6 +35,9 @@ export function useBrowseBooks(
   onBooksLoaded: (books: Book[]) => void
 ): UseBrowseBooksReturn {
   const [filters, setFilters] = useState<BrowseFilters>(DEFAULT_BROWSE_FILTERS);
+  const onBooksLoadedRef = useRef(onBooksLoaded);
+
+onBooksLoadedRef.current = onBooksLoaded;
   const [books, setBooks] = useState<Book[]>([]);
   const [totalCount, setTotalCount] = useState(0);
   const [hasNext, setHasNext] = useState(false);
@@ -68,15 +71,21 @@ export function useBrowseBooks(
     )
       .then((data) => {
         if (controller.signal.aborted) return;
+        console.log('API SUCCESS:', filters.page);
         setBooks(data.results);
         setTotalCount(data.count);
         setHasNext(Boolean(data.next));
         setHasPrevious(Boolean(data.previous));
-        onBooksLoaded(data.results);
+        onBooksLoadedRef.current(data.results);
         setIsLoading(false);
       })
       .catch((err) => {
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted){
+          console.log('REQUEST CANCELLED:', filters.page);
+          return;
+        } 
+              console.error('API ERROR:', filters.page, err);
+
         setError(
           err instanceof Error ? err.message : 'Unable to load books from Gutendex.'
         );
@@ -84,9 +93,15 @@ export function useBrowseBooks(
       });
 
     return () => {
+          console.log('CLEANUP:', filters.page);
       controller.abort();
     };
-  }, [filters, reloadKey, onBooksLoaded]);
+  }, [  filters.page,
+  filters.search,
+  filters.languages,
+  filters.topic,
+  filters.sort,
+  reloadKey, onBooksLoaded]);
 
   return {
     books,

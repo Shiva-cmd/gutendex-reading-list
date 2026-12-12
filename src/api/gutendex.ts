@@ -1,13 +1,13 @@
 import { Book, BooksQueryParams, GutendexResponse } from '../types/book';
 
-export const GUTENDEX_API_BASE = import.meta.env.DEV
-  ? '/gutendex/books/'
-  : 'https://gutendex.com/books/';
-// export const GUTENDEX_API_BASE = 'https://gutendex.com/books/';
+// export const GUTENDEX_API_BASE = import.meta.env.DEV
+//   ? '/gutendex/books/'
+//   : 'https://gutendex.com/books/';
+export const GUTENDEX_API_BASE = 'https://gutendex.com/books/';
 const MAX_IDS_PER_REQUEST = 32;
 const MAX_RETRIES = 2;
 const BASE_RETRY_DELAY_MS = 600;
-const ATTEMPT_TIMEOUT_MS = 25_000;
+const ATTEMPT_TIMEOUT_MS = 60_000;
 const CACHE_TTL_MS = 10 * 60 * 1000;
 const MAX_CACHE_ENTRIES = 100;
 const RETRYABLE_STATUS_CODES = new Set([429, 502, 503, 504]);
@@ -70,6 +70,7 @@ function setCachedResponse(url: string, data: GutendexResponse): void {
   responseCache.set(url, { data, cachedAt: Date.now() });
 }
 
+
 async function fetchWithRetry(
   url: string,
   signal?: AbortSignal
@@ -81,35 +82,49 @@ async function fetchWithRetry(
 
     const attemptController = new AbortController();
     let timedOut = false;
+
     const onCallerAbort = () => attemptController.abort();
+
     signal?.addEventListener('abort', onCallerAbort, { once: true });
+
     const timeoutId = window.setTimeout(() => {
       timedOut = true;
       attemptController.abort();
     }, ATTEMPT_TIMEOUT_MS);
 
     try {
-      const response = await fetch(url, { signal: attemptController.signal });
+      const response = await fetch(url, {
+        signal: attemptController.signal,
+      });
+
       if (response.ok) {
         return response;
       }
 
-      const shouldRetry =
-        attempt < MAX_RETRIES && RETRYABLE_STATUS_CODES.has(response.status);
-      if (!shouldRetry) {
-        throw new Error(
-          `Gutendex request failed (${response.status} ${response.statusText})`
-        );
+      if (
+        attempt < MAX_RETRIES &&
+        RETRYABLE_STATUS_CODES.has(response.status)
+      ) {
+        continue;
       }
+
+      throw new Error(
+        `Gutendex request failed (${response.status} ${response.statusText})`
+      );
     } catch (err) {
       if (signal?.aborted) {
         throw createAbortError();
       }
-      if (timedOut) {
-        if (attempt >= MAX_RETRIES) {
+
+      const isRetryable =
+        timedOut ||
+        err instanceof TypeError;
+
+      if (!isRetryable || attempt >= MAX_RETRIES) {
+        if (timedOut) {
           throw new Error('Gutendex request timed out. Please try again.');
         }
-      } else if (attempt >= MAX_RETRIES || !(err instanceof TypeError)) {
+
         throw err;
       }
     } finally {
@@ -117,7 +132,10 @@ async function fetchWithRetry(
       signal?.removeEventListener('abort', onCallerAbort);
     }
 
-    await waitWithAbort(BASE_RETRY_DELAY_MS * 2 ** attempt, signal);
+    await waitWithAbort(
+      BASE_RETRY_DELAY_MS * 2 ** attempt,
+      signal
+    );
   }
 
   throw new Error('Gutendex request failed after retries.');
