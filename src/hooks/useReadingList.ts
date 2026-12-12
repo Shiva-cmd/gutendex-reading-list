@@ -38,7 +38,7 @@ export function useReadingList(activeTab: 'browse' | 'reading-list'): UseReading
   const [retryToken, setRetryToken] = useState(0);
 
   const [toasts, setToasts] = useState<ToastMessage[]>(() => {
-    if (!initialLoad.recoveredFromCorruption) {
+    if (initialLoad.recoveredFromCorruption) {
       return [
         {
           id: 'storage-recovery',
