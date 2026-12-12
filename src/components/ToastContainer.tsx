@@ -11,7 +11,7 @@ export function ToastContainer({ toasts, onDismiss }: ToastContainerProps) {
 
   return (
     <div className="toast-container" aria-live="polite">
-      {[1, 2, 3].map((toast) => (
+      {toasts.map((toast) => (
         <div
           key={toast.id}
           role={toast.type === 'error' ? 'alert' : 'status'}
